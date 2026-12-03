@@ -52,7 +52,7 @@ Before the rename, the original suite gave 16 passed. After the rename it gave 1
 
 ## Known limitations (open)
 
-- **No cryptography:** this package is a format, not a protection. For encryption, use a JOSE implementation that performs the KEM and AEAD (`pqblocks-jose` is not yet published).
+- **No cryptography:** this package is a format, not a protection. For encryption, use a JOSE implementation that performs the KEM and AEAD (for example `pqblocks-jose`).
 - **Open review findings** (details in SECURITY_NOTES.md):
   - MEDIUM: no encryption behind a JWE-like name;
   - MEDIUM: `alg` / `enc` are not checked;

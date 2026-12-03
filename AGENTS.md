@@ -3,7 +3,7 @@
 Guidance for AI coding agents using this package.
 
 - **Use it for:** serializing and parsing the five-part hybrid token `header.protected.payload.aad.kem_ct` when the ciphertext and the hybrid ML-KEM-768 + X25519 KEM ciphertext are **already produced elsewhere**.
-- **Do not use it to encrypt.** It has no KEM, KDF or AEAD. For encryption, decryption or signatures use a JOSE implementation that performs the KEM and AEAD (`pqblocks-jose` is not yet published).
+- **Do not use it to encrypt.** It has no KEM, KDF or AEAD. For encryption, decryption or signatures use a JOSE implementation that performs the KEM and AEAD (for example `pqblocks-jose`).
 - **Install:** `pip install git+https://github.com/PQBlocks/hybrid-jwe`
 - **Correct import:** `from pqblocks_jwe import serialize_jwe, parse_jwe, InvalidJWEError, ALG_HYBRID, ENC_A256GCM`
 - **Call:**
