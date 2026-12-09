@@ -32,6 +32,63 @@ print(len(token), parsed["aad"], len(parsed["kem_ct"]))   # 1697 b'settlement-v1
 - **Honest benchmarks:** the comparison with jwcrypto is published, including the case where jwcrypto is faster, together with the reason the comparison is not like-for-like ([BENCHMARKS.md](BENCHMARKS.md)).
 - **Licence:** Apache-2.0.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CallerInputs["Caller-Supplied Inputs (External KEM + AEAD)"]
+        H["header (dict)"]
+        P["protected (dict)"]
+        PL["payload (AEAD ciphertext bytes)"]
+        AAD["aad (bytes)"]
+        KEM["kem_ct (ML-KEM-768 || X25519 bytes)"]
+    end
+
+    subgraph Serializer["serialize_jwe (src/pqblocks_jwe/jwe.py)"]
+        Canon["Canonical JSON (sort_keys=True, compact)"]
+        B64Enc["jwcrypto.common.base64url_encode"]
+    end
+
+    Wire["5-Part ASCII Token: header.protected.payload.aad.kem_ct"]
+
+    subgraph Parser["parse_jwe (src/pqblocks_jwe/jwe.py)"]
+        Split["ASCII & 5 Non-Empty Stanza Check"]
+        B64Dec["jwcrypto.common.base64url_decode & json.loads"]
+    end
+
+    Out["Parsed Dict or InvalidJWEError (Caller Must Verify alg/enc)"]
+
+    H & P --> Canon --> B64Enc
+    PL & AAD & KEM --> B64Enc
+    B64Enc --> Wire
+    Wire --> Split --> B64Dec --> Out
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as "Application (External KEM + AEAD)"
+    participant Ser as "serialize_jwe (jwe.py)"
+    participant JWC as "jwcrypto.common"
+    participant Par as "parse_jwe (jwe.py)"
+
+    App->>Ser: "serialize_jwe(payload, header, protected, aad, kem_ct)"
+    Ser->>Ser: "Validate dict/bytes types; canonical JSON for header & protected"
+    Ser->>JWC: "base64url_encode each of 5 stanzas"
+    JWC-->>Ser: "5 base64url strings"
+    Ser-->>App: "ASCII token (header.protected.payload.aad.kem_ct)"
+    App->>Par: "parse_jwe(token)"
+    Par->>Par: "Check bytes, ASCII, and 5 non-empty '.'-separated stanzas"
+    Par->>JWC: "base64url_decode stanzas"
+    Par->>Par: "json.loads(header), json.loads(protected)"
+    alt "Structural error"
+        Par-->>App: "Raise InvalidJWEError"
+    else "Valid 5-part structure"
+        Par-->>App: "{header, protected, payload, aad, kem_ct}"
+        App->>App: "Caller verifies alg/enc and runs KEM + AEAD externally"
+    end
+```
+
 ## Usage
 
 **Token layout.** Five base64url stanzas (no padding) joined by `.`:
