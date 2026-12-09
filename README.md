@@ -1,5 +1,8 @@
 # pqblocks-jwe
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-jwe.svg)](https://pypi.org/project/pqblocks-jwe/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/jwe/)
+
 A compact five-part wire format for hybrid post-quantum/classical (ML-KEM-768 + X25519) JWE-style tokens, plus a serializer and a structural parser (it does not validate `alg` or `enc` values). **It does not encrypt anything.**
 Use it when you already produce the AEAD ciphertext and the hybrid KEM ciphertext yourself and need one deterministic, structurally validated token to carry them. To encrypt, decrypt or sign, you need a separate JOSE implementation. The PQBlocks one, `pqblocks-jose`, is not yet public.
 Standards used: base64url (RFC 4648 §5) and JSON (RFC 8259), with a layout modelled on JWE compact serialization (RFC 7516). The layout is **not** RFC 7516 compact serialization, and standard JOSE libraries cannot read it.
@@ -90,3 +93,8 @@ This package protects nothing by itself. See [SECURITY_NOTES.md](SECURITY_NOTES.
 ## Part of PQBlocks
 
 [PQBlocks](https://github.com/PQBlocks) builds open, tested building blocks for the post-quantum transition. This package is the wire-format layer. The cryptography lives in a separate JOSE implementation; the PQBlocks one, `pqblocks-jose`, is not yet public.
+
+## Package Links
+
+- Package Registry: [PyPI (`pqblocks-jwe`)](https://pypi.org/project/pqblocks-jwe/)
+- Documentation: [PQBlocks Docs](https://pqblocks.github.io/packages/jwe/)
